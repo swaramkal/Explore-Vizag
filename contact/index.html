@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — Explore Vizag</title>
+  <meta name="description" content="Contact Explore Vizag for information corrections, feedback, or general tourism enquiries." />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body data-root="../">
+  <div id="site-header"></div>
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>Reach out to suggest destination updates, report inaccuracies, or share general feedback.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container grid-2">
+        <div class="info-box">
+          <h2>Send a Message</h2>
+          <form id="contact-form">
+            <div class="form-group">
+              <label for="c-name">Name *</label>
+              <input id="c-name" type="text" required minlength="2" />
+            </div>
+            <div class="form-group">
+              <label for="c-email">Email *</label>
+              <input id="c-email" type="email" required />
+            </div>
+            <div class="form-group">
+              <label for="c-subject">Subject *</label>
+              <input id="c-subject" type="text" required placeholder="e.g. Entry price update / General feedback" />
+            </div>
+            <div class="form-group">
+              <label for="c-msg">Message *</label>
+              <textarea id="c-msg" rows="4" required minlength="10"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+          </form>
+          <div id="contact-status" style="margin-top:1rem;"></div>
+        </div>
+        <div class="info-box">
+          <h2>Platform Details</h2>
+          <p><strong>Platform:</strong> Explore Vizag (Independent Tourism Platform)</p>
+          <p><strong>Primary Location:</strong> Visakhapatnam, Andhra Pradesh, India</p>
+          <p><strong>Website:</strong> <a href="https://swaramkal.github.io/Explore-Vizag/">https://swaramkal.github.io/Explore-Vizag/</a></p>
+          <p style="font-size:0.88rem;color:var(--ink-500);">For vehicle bookings and fare quotations, please use the dedicated <a href="../transportation/index.html">Transportation Enquiry</a> page.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module">
+    import { initLayout, showToast } from "../assets/js/app.js";
+    import { getFirebaseServices } from "../assets/js/firebase-config.js";
+    initLayout("contact");
+    document.getElementById("contact-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("contact-status");
+      const fb = await getFirebaseServices();
+      if (!fb.configured) {
+        statusEl.innerHTML = `<div class="callout callout-warn">Firebase is not yet connected. Configure <code>firebase-config.js</code> to store contact messages in Firestore.</div>`;
+        return;
+      }
+      try {
+        const { collection, addDoc, serverTimestamp } = fb.firestoreMod;
+        await addDoc(collection(fb.db, "contentReports"), {
+          targetId: "general-contact",
+          name: document.getElementById("c-name").value.trim(),
+          email: document.getElementById("c-email").value.trim(),
+          subject: document.getElementById("c-subject").value.trim(),
+          reason: document.getElementById("c-msg").value.trim(),
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        statusEl.innerHTML = `<div class="callout">Thank you! Your message has been recorded for review.</div>`;
+        showToast("Message submitted!");
+      } catch (err) {
+        statusEl.innerHTML = `<div class="callout callout-warn">Error: ${err.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Role check using server-verified Firebase Auth Custom Claims
+    // Custom claims must be set via Firebase Admin SDK (scripts/set-admin-claim.js)
+    function hasRole(role) {
+      return isSignedIn() && request.auth.token.role == role;
+    }
+
+    function isAnyAdmin() {
+      return isSignedIn() && request.auth.token.role in [
+        'super_admin',
+        'content_manager',
+        'transport_manager',
+        'review_moderator'
+      ];
+    }
+
+    function isSuperAdmin() {
+      return hasRole('super_admin');
+    }
+
+    function isContentManager() {
+      return isSuperAdmin() || hasRole('content_manager');
+    }
+
+    function isTransportManager() {
+      return isSuperAdmin() || hasRole('transport_manager');
+    }
+
+    function isReviewModerator() {
+      return isSuperAdmin() || hasRole('review_moderator');
+    }
+
+    // --- Publicly Readable Published Collections ---
+    match /destinations/{destinationId} {
+      allow read: if resource.data.status == 'published' || isContentManager();
+      allow create, update, delete: if isContentManager();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /blogs/{blogId} {
+      allow read: if resource.data.status == 'published' || isContentManager();
+      allow create, update, delete: if isContentManager();
+    }
+
+    match /travelUpdates/{updateId} {
+      allow read: if resource.data.validityStatus != 'archived' || isContentManager();
+      allow write: if isContentManager();
+    }
+
+    match /translations/{langCode} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /homepageContent/{docId} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /websiteSettings/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isContentManager();
+    }
+
+    // --- Visitor Contributions (Moderated Queue) ---
+    match /reviews/{reviewId} {
+      // Public visitors can only read approved reviews
+      allow read: if resource.data.status == 'approved' || isReviewModerator();
+      // Visitors can submit new reviews only in 'pending' status with validated fields
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.destinationId is string
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() >= 10
+        && request.resource.data.comment.size() <= 1500;
+      // Only moderators/super admins can approve, reject, or remove reviews
+      allow update, delete: if isReviewModerator();
+    }
+
+    match /photoSubmissions/{photoId} {
+      allow read: if resource.data.status == 'approved' || isReviewModerator();
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.destinationId is string
+        && request.resource.data.imageUrl is string;
+      allow update, delete: if isReviewModerator();
+    }
+
+    match /contentReports/{reportId} {
+      allow create: if request.resource.data.targetId is string
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 5;
+      allow read, update, delete: if isReviewModerator();
+    }
+
+    // --- Transportation Enquiries (Private Customer Data) ---
+    match /transportEnquiries/{enquiryId} {
+      // Public visitors can submit an enquiry in 'new' status; never read others' enquiries
+      allow create: if request.resource.data.status == 'new'
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 2
+        && request.resource.data.contactPhone is string
+        && request.resource.data.pickupLocation is string
+        && request.resource.data.destination is string
+        && request.resource.data.travelDate is string
+        && request.resource.data.passengers is int
+        && request.resource.data.passengers >= 1;
+      allow read, update: if isTransportManager();
+      allow delete: if isSuperAdmin();
+    }
+
+    // --- User Profiles & Saved Trips ---
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSuperAdmin();
+
+      match /trips/{tripId} {
+        allow read, write: if isSignedIn() && request.auth.uid == userId;
+      }
+    }
+
+    // --- Admin Registry & Activity Logs ---
+    // Users CANNOT grant themselves admin permissions
+    match /admins/{adminId} {
+      allow read: if isAnyAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    match /adminActivityLogs/{logId} {
+      allow read: if isAnyAdmin();
+      allow create: if isAnyAdmin()
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.action is string;
+      allow update, delete: if false; // Immutable audit trail
+    }
+  }
+}

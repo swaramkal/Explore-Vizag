@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Trip Planner — Explore Vizag</title>
+  <meta name="description" content="Build your own Visakhapatnam and Eastern Ghats itinerary manually. Add destinations, organize multiple days, reorder stops, add notes, and export or share." />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body data-root="../">
+  <div id="site-header"></div>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <h1>Manual Trip Planner</h1>
+        <p>You decide which destinations to visit, which days to assign them to, and in what order. No automated or AI-generated itineraries.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="callout">
+          <strong>Local &amp; Cloud Saving:</strong> Your itinerary is automatically saved locally in your browser without registration. If you sign in with a Firebase account (when Firebase is configured), you can also sync trips to your personal cloud profile.
+        </div>
+
+        <div class="detail-layout">
+          <div>
+            <div class="info-box">
+              <h2>Trip Details</h2>
+              <div class="grid-3" style="gap:0.85rem;">
+                <div class="form-group">
+                  <label for="trip-title">Trip Name</label>
+                  <input id="trip-title" type="text" placeholder="e.g. Vizag & Araku Family Trip" />
+                </div>
+                <div class="form-group">
+                  <label for="trip-start-date">Travel Start Date</label>
+                  <input id="trip-start-date" type="date" />
+                </div>
+                <div class="form-group">
+                  <label for="trip-duration">Duration (Days)</label>
+                  <input id="trip-duration" type="number" min="1" max="14" value="2" />
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.5rem;">
+                <button id="btn-add-day" type="button" class="btn btn-outline btn-sm">+ Add Day</button>
+                <button id="btn-share-trip" type="button" class="btn btn-teal btn-sm">Copy Shareable Link</button>
+                <button id="btn-export-json" type="button" class="btn btn-outline btn-sm">Export JSON</button>
+                <button id="btn-print-trip" type="button" class="btn btn-outline btn-sm">Print Itinerary</button>
+                <button id="btn-clear-trip" type="button" class="btn btn-outline btn-sm">Reset Trip</button>
+              </div>
+            </div>
+
+            <div id="days-container"></div>
+          </div>
+
+          <aside>
+            <div class="info-box">
+              <h3>Add Destination to Trip</h3>
+              <div class="form-group">
+                <label for="picker-day">Select Day</label>
+                <select id="picker-day"></select>
+              </div>
+              <div class="form-group">
+                <label for="picker-search">Filter Destinations</label>
+                <input id="picker-search" type="text" placeholder="Type destination name..." />
+              </div>
+              <div id="picker-list" style="max-height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:0.55rem;"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../assets/js/pages/planner.js"></script>
+</body>
+</html>

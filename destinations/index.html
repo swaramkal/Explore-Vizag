@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Destinations — Explore Vizag</title>
+  <meta name="description" content="Browse tourist destinations across Visakhapatnam City, Visakhapatnam District, and neighboring Eastern Ghats districts with verified coordinates and entry-price status." />
+  <link rel="canonical" href="https://swaramkal.github.io/Explore-Vizag/destinations/" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body data-root="../">
+  <div id="site-header"></div>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <h1>Explore Destinations</h1>
+        <p>Organized accurately into Visakhapatnam City, Visakhapatnam District, and nearby destinations outside the district (such as Alluri Sitharama Raju and Anakapalli districts).</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar" role="region" aria-label="Destination filters">
+          <div class="form-group">
+            <label for="filter-search">Search by Name</label>
+            <input id="filter-search" type="text" placeholder="e.g. RK Beach, Borra Caves..." />
+          </div>
+          <div class="form-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-geo">Geographical Area</label>
+            <select id="filter-geo">
+              <option value="">All Regions</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-sort">Sort Order</label>
+            <select id="filter-sort">
+              <option value="group">By Geographical Group</option>
+              <option value="az">Alphabetical (A–Z)</option>
+              <option value="za">Alphabetical (Z–A)</option>
+              <option value="featured">Featured First</option>
+              <option value="nearby">Nearest to My Location / Vizag Center</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;">
+          <div id="results-summary" style="font-weight:600;color:var(--navy-900);">Loading destinations...</div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <button id="btn-find-nearby" type="button" class="btn btn-teal btn-sm">Find Nearby (Use My Location)</button>
+            <button id="btn-reset-filters" type="button" class="btn btn-outline btn-sm">Reset Filters</button>
+          </div>
+        </div>
+
+        <div id="directory-container"></div>
+      </div>
+    </section>
+
+    <section id="map-section" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Interactive Map</span>
+            <h2 class="section-title">Visakhapatnam &amp; Eastern Ghats Map</h2>
+            <p class="section-desc">Click any marker to view the destination name, district classification, detail page link, and Google Maps directions.</p>
+          </div>
+        </div>
+        <div id="destinations-map" class="map-container" aria-label="Interactive map of Visakhapatnam destinations"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="../assets/js/pages/destinations.js"></script>
+</body>
+</html>

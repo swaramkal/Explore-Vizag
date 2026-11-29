@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visitor Tools — Explore Vizag</title>
+  <meta name="description" content="Distance calculator, estimated trip budget calculator, interactive travel checklist, QR page generator, useful contacts, and FAQs for Visakhapatnam." />
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body data-root="../">
+  <div id="site-header"></div>
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <h1>Useful Visitor Tools</h1>
+        <p>Practical calculators, checklists, QR destination cards, official emergency contacts, and frequently asked questions. All calculated figures are estimates only.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-2">
+        <div class="info-box">
+          <h2>Distance Calculator (Estimate)</h2>
+          <p style="font-size:0.86rem;color:var(--ink-500);">Computes straight-line distance from verified coordinates plus an approximate road factor (1.35×). Actual driving distance and time vary by route and traffic.</p>
+          <div class="form-group">
+            <label for="dist-from">From Destination</label>
+            <select id="dist-from"></select>
+          </div>
+          <div class="form-group">
+            <label for="dist-to">To Destination</label>
+            <select id="dist-to"></select>
+          </div>
+          <button id="btn-calc-dist" type="button" class="btn btn-primary btn-sm">Calculate Estimated Distance</button>
+          <div id="dist-result" style="margin-top:1rem;"></div>
+        </div>
+
+        <div class="info-box">
+          <h2>Estimated Trip Budget Calculator</h2>
+          <p style="font-size:0.86rem;color:var(--ink-500);">Enter your own expected daily rates to estimate total trip cost. This is a planning estimate, not a guaranteed quote.</p>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="form-group">
+              <label for="bud-days">Days</label>
+              <input id="bud-days" type="number" min="1" value="3" />
+            </div>
+            <div class="form-group">
+              <label for="bud-people">Travelers</label>
+              <input id="bud-people" type="number" min="1" value="2" />
+            </div>
+            <div class="form-group">
+              <label for="bud-stay">Stay / Night (₹)</label>
+              <input id="bud-stay" type="number" min="0" value="2500" />
+            </div>
+            <div class="form-group">
+              <label for="bud-food">Food / Person / Day (₹)</label>
+              <input id="bud-food" type="number" min="0" value="700" />
+            </div>
+            <div class="form-group">
+              <label for="bud-transport">Transport / Day (₹)</label>
+              <input id="bud-transport" type="number" min="0" value="2000" />
+            </div>
+            <div class="form-group">
+              <label for="bud-misc">Entry &amp; Misc Total (₹)</label>
+              <input id="bud-misc" type="number" min="0" value="1000" />
+            </div>
+          </div>
+          <button id="btn-calc-budget" type="button" class="btn btn-teal btn-sm">Calculate Estimate</button>
+          <div id="budget-result" style="margin-top:1rem;"></div>
+        </div>
+
+        <div class="info-box">
+          <h2>Travel Checklist</h2>
+          <p style="font-size:0.86rem;color:var(--ink-500);">Saved locally in your browser.</p>
+          <div id="checklist-items" style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem;"></div>
+          <div style="display:flex;gap:0.5rem;">
+            <input id="new-check-item" type="text" placeholder="Add custom item..." />
+            <button id="btn-add-check" type="button" class="btn btn-outline btn-sm">Add</button>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h2>Destination QR Information Pages</h2>
+          <p style="font-size:0.86rem;color:var(--ink-500);">Generate a scannable QR code for any destination detail page.</p>
+          <div class="form-group">
+            <label for="qr-dest-select">Choose Destination</label>
+            <select id="qr-dest-select"></select>
+          </div>
+          <div id="qr-output" style="margin-top:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container grid-2">
+        <div class="info-box" style="margin-bottom:0;">
+          <h2>Useful Official Contacts</h2>
+          <ul id="contacts-list" class="info-list"></ul>
+        </div>
+        <div class="info-box" style="margin-bottom:0;">
+          <h2>Frequently Asked Questions</h2>
+          <div id="faq-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="../assets/js/pages/tools.js"></script>
+</body>
+</html>

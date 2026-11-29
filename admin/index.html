@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Dashboard — Explore Vizag</title>
+  <link rel="stylesheet" href="../assets/css/styles.css" />
+</head>
+<body data-root="../">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">EV</span>
+        <span class="brand-text">
+          <span class="brand-name">Explore Vizag Admin</span>
+          <span class="brand-sub">Role-Based Management Console</span>
+        </span>
+      </a>
+      <div id="admin-user-bar" style="display:flex;align-items:center;gap:0.75rem;">
+        <span id="admin-role-badge" class="pill pill-unverified">Signed Out</span>
+        <button id="btn-admin-logout" type="button" class="btn btn-outline btn-sm" style="display:none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-root">
+    <section id="admin-login-view" class="container section" style="max-width:480px;">
+      <div class="info-box">
+        <h1>Administrator Sign In</h1>
+        <p style="font-size:0.9rem;color:var(--ink-700);">Access is restricted to Firebase-authenticated accounts with server-verified role claims (<code>super_admin</code>, <code>content_manager</code>, <code>transport_manager</code>, or <code>review_moderator</code>).</p>
+        <div id="admin-config-warning"></div>
+        <form id="admin-login-form">
+          <div class="form-group">
+            <label for="admin-email">Administrator Email</label>
+            <input id="admin-email" type="email" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" type="password" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In with Firebase Auth</button>
+        </form>
+        <div id="admin-login-error" style="margin-top:0.85rem;"></div>
+      </div>
+    </section>
+
+    <section id="admin-dashboard-view" class="admin-shell" style="display:none;">
+      <aside class="admin-sidebar">
+        <button class="admin-nav-btn active" data-tab="overview">Overview</button>
+        <button class="admin-nav-btn" data-tab="destinations" data-roles="super_admin,content_manager">Destinations</button>
+        <button class="admin-nav-btn" data-tab="blogs" data-roles="super_admin,content_manager">Travel Guides &amp; Blogs</button>
+        <button class="admin-nav-btn" data-tab="reviews" data-roles="super_admin,review_moderator">Reviews &amp; Photos</button>
+        <button class="admin-nav-btn" data-tab="transport" data-roles="super_admin,transport_manager">Transport Enquiries</button>
+        <button class="admin-nav-btn" data-tab="updates" data-roles="super_admin,content_manager">Travel Updates</button>
+        <button class="admin-nav-btn" data-tab="logs" data-roles="super_admin,content_manager,transport_manager,review_moderator">Activity Logs</button>
+      </aside>
+      <div id="admin-panel-content" class="admin-main"></div>
+    </section>
+  </main>
+
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message">Are you sure you want to proceed?</p>
+      <div style="display:flex;gap:0.65rem;justify-content:flex-end;">
+        <button id="confirm-cancel" type="button" class="btn btn-outline btn-sm">Cancel</button>
+        <button id="confirm-ok" type="button" class="btn btn-accent btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="../assets/js/pages/admin.js"></script>
+</body>
+</html>
