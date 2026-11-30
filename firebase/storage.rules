@@ -1,39 +1,13 @@
 rules_version = '2';
 service firebase.storage {
-  match /b/{bucket}/o {
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isContentManager() {
-      return isSignedIn() && request.auth.token.role in ['super_admin', 'content_manager'];
-    }
-
-    function isReviewModerator() {
-      return isSignedIn() && request.auth.token.role in ['super_admin', 'review_moderator'];
-    }
-
-    function isValidImage() {
-      return request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|webp)');
-    }
-
-    // Official destination and blog images managed by admins
-    match /destinations/{allPaths=**} {
-      allow read: if true;
-      allow write: if isContentManager() && isValidImage();
-    }
-
-    match /blogs/{allPaths=**} {
-      allow read: if true;
-      allow write: if isContentManager() && isValidImage();
-    }
-
-    // Visitor photo submissions (stored in pending folder; moderated before display)
-    match /visitor-submissions/{allPaths=**} {
-      allow read: if true;
-      allow create: if isValidImage();
-      allow delete: if isReviewModerator();
-    }
-  }
+ match /b/{bucket}/o {
+  function signedIn(){ return request.auth != null; }
+  function isSuperAdmin(){ return signedIn() && request.auth.token.email == 'swaramkalkintali@gmail.com' && request.auth.token.role == 'super_admin'; }
+  function validImage(){ return request.resource != null && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)'); }
+  match /destinations/{path=**} { allow read: if true; allow write: if isSuperAdmin() && (request.resource == null || validImage()); }
+  match /blogs/{path=**} { allow read: if true; allow write: if isSuperAdmin() && (request.resource == null || validImage()); }
+  match /visitor-submissions/pending/{path=**} { allow read: if isSuperAdmin(); allow create: if validImage(); allow update,delete: if isSuperAdmin(); }
+  match /visitor-submissions/approved/{path=**} { allow read: if true; allow write: if isSuperAdmin() && (request.resource == null || validImage()); }
+  match /{path=**} { allow read,write: if false; }
+ }
 }

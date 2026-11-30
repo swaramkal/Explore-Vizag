@@ -1,69 +1,34 @@
-/**
- * Explore Vizag — Dedicated Firebase Configuration
- * IMPORTANT:
- * 1. Use a separate Firebase project exclusively for Explore Vizag.
- * 2. NEVER use or modify the ADZUMEX Firebase project.
- * 3. NEVER place private service-account keys, admin passwords, or secret tokens here.
- *    Public Firebase web config values are safe for frontend use when protected by
- *    Firestore Security Rules, Storage Security Rules, and Auth Custom Claims.
- */
-
-export const FIREBASE_CONFIG = {
-  apiKey: "REPLACE_WITH_EXPLORE_VIZAG_API_KEY",
-  authDomain: "REPLACE_WITH_EXPLORE_VIZAG_PROJECT_ID.firebaseapp.com",
-  projectId: "REPLACE_WITH_EXPLORE_VIZAG_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_EXPLORE_VIZAG_PROJECT_ID.appspot.com",
-  messagingSenderId: "REPLACE_WITH_SENDER_ID",
-  appId: "REPLACE_WITH_APP_ID"
-};
+/** Explore Vizag Firebase client configuration. Public web config only. */
+export const FIREBASE_CONFIG = Object.freeze({
+  apiKey: "AIzaSyB_sp32cR0uJuFVSea3RFdJragmKHxZkAY",
+  authDomain: "explore-vizag.firebaseapp.com",
+  projectId: "explore-vizag",
+  storageBucket: "explore-vizag.firebasestorage.app",
+  messagingSenderId: "416417302953",
+  appId: "1:416417302953:web:6a8001a4d3a20c55dedcb8",
+  measurementId: "G-ETB613VKXP"
+});
 
 export function isFirebaseConfigured() {
-  return (
-    FIREBASE_CONFIG.apiKey &&
-    !FIREBASE_CONFIG.apiKey.startsWith("REPLACE_WITH_") &&
-    FIREBASE_CONFIG.projectId &&
-    !FIREBASE_CONFIG.projectId.startsWith("REPLACE_WITH_")
-  );
+  return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
 }
 
 let cachedServices = null;
-
-/**
- * Lazily initializes Firebase v10 modular SDK from gstatic CDN when configured.
- * Falls back cleanly when running before Firebase project credentials are added.
- */
+let servicesPromise = null;
 export async function getFirebaseServices() {
-  if (!isFirebaseConfigured()) {
-    return { configured: false, app: null, auth: null, db: null, storage: null };
-  }
+  if (!isFirebaseConfigured()) return { configured:false, app:null, auth:null, db:null, storage:null };
   if (cachedServices) return cachedServices;
-
-  const [
-    { initializeApp, getApps },
-    authMod,
-    firestoreMod,
-    storageMod
-  ] = await Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js")
-  ]);
-
-  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
-  const auth = authMod.getAuth(app);
-  const db = firestoreMod.getFirestore(app);
-  const storage = storageMod.getStorage(app);
-
-  cachedServices = {
-    configured: true,
-    app,
-    auth,
-    db,
-    storage,
-    authMod,
-    firestoreMod,
-    storageMod
-  };
-  return cachedServices;
+  if (servicesPromise) return servicesPromise;
+  servicesPromise = (async () => {
+    const [appMod, authMod, firestoreMod, storageMod] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
+      import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js')
+    ]);
+    const app = appMod.getApps().find(x => x.name === '[DEFAULT]') || appMod.initializeApp(FIREBASE_CONFIG);
+    cachedServices = { configured:true, app, auth:authMod.getAuth(app), db:firestoreMod.getFirestore(app), storage:storageMod.getStorage(app), authMod, firestoreMod, storageMod };
+    return cachedServices;
+  })();
+  try { return await servicesPromise; } catch (e) { servicesPromise = null; throw e; }
 }
